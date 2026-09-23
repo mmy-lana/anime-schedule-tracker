@@ -54,7 +54,7 @@ This hybrid design guarantees that the application remains resilient and functio
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/your-username/anime-schedule-tracker.git
+git clone https://github.com/mmy-lana/anime-schedule-tracker.git
 cd anime-schedule-tracker
 npm install
 ```
