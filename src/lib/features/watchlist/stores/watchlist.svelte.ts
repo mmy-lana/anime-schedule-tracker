@@ -1,5 +1,12 @@
 import type { Anime } from '$lib/features/anime/types/anime.types';
 
+/** Minimum shape of a storable watchlist entry (REL-002). */
+function isWatchlistEntry(value: unknown): value is Anime {
+	if (typeof value !== 'object' || value === null) return false;
+	const entry = value as Record<string, unknown>;
+	return typeof entry['mal_id'] === 'number' && typeof entry['title'] === 'string';
+}
+
 class WatchlistStore {
 	items = $state<Anime[]>([]);
 
@@ -12,8 +19,15 @@ class WatchlistStore {
 	private loadFromStorage() {
 		try {
 			const stored = localStorage.getItem('anime_watchlist_v1');
-			if (stored) {
-				this.items = JSON.parse(stored);
+			if (!stored) return;
+			const parsed: unknown = JSON.parse(stored);
+			// REL-002: localStorage is untrusted input — a syntactically valid
+			// payload can still break the array contract downstream.
+			if (Array.isArray(parsed) && parsed.every(isWatchlistEntry)) {
+				this.items = parsed;
+			} else {
+				console.warn('Watchlist payload failed validation; starting empty.');
+				localStorage.setItem('anime_watchlist_v1', '[]');
 			}
 		} catch (err) {
 			console.error('Failed to load watchlist:', err);

@@ -13,8 +13,8 @@
 			</span>
 		</div>
 
-		<p class="text-xs text-zinc-500 flex items-center gap-1 font-mono">
-			Powered by <a href="https://myanimelist.net" target="_blank" rel="noreferrer" class="text-pink-400 hover:underline">MyAnimeList API</a> & SvelteKit
+		<p class="text-xs text-zinc-400 flex items-center gap-1 font-mono">
+			Powered by <a href="https://myanimelist.net" target="_blank" rel="noreferrer" class="text-pink-400 hover:underline inline-flex items-center min-h-6 py-1">MyAnimeList API</a> & SvelteKit
 		</p>
 
 		<div class="flex items-center gap-4 text-xs font-mono">

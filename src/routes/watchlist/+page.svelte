@@ -7,6 +7,8 @@
 
 <svelte:head>
 	<title>My Watchlist | AnimePulse</title>
+	<meta name="description" content="Track currently airing anime by season, browse the weekly broadcast calendar, and keep a personal watchlist with live episode countdowns." />
+	<link rel="canonical" href="https://anime-schedule-tracker-gold.vercel.app/watchlist" />
 </svelte:head>
 
 <div class="flex flex-col gap-8">
@@ -39,7 +41,7 @@
 				<Heart class="w-8 h-8" />
 			</div>
 			<div>
-				<h3 class="text-lg font-bold text-white">Your watchlist is empty</h3>
+				<h2 class="text-lg font-bold text-white">Your watchlist is empty</h2>
 				<p class="text-zinc-400 text-sm mt-1 max-w-sm font-mono">
 					Click the heart icon on any anime card to bookmark it for quick access.
 				</p>

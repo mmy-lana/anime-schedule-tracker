@@ -5,7 +5,7 @@
 
 	interface Props {
 		scheduleGroups: ScheduleDayGroup[];
-		activeDay?: DayOfWeek;
+		activeDay?: DayOfWeek | 'tba';
 	}
 
 	let { scheduleGroups = [], activeDay = $bindable('monday') }: Props = $props();

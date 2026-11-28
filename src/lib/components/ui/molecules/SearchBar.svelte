@@ -35,6 +35,7 @@
 
 	<input
 		type="text"
+		aria-label="Search anime"
 		{value}
 		oninput={handleInput}
 		{placeholder}

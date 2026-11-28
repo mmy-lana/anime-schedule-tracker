@@ -1,5 +1,5 @@
 import { fetchJikan, MOCK_ANIME_LIST } from '$lib/server/api/jikan';
-import { AnimeService } from '$lib/features/anime/services/anime.service';
+import { AnimeService, currentAiringSeason } from '$lib/features/anime/services/anime.service';
 import type { Anime, AnimeApiResponse } from '$lib/features/anime/types/anime.types';
 import type { DayOfWeek, ScheduleDayGroup } from '$lib/features/schedule/types/schedule.types';
 
@@ -29,39 +29,38 @@ export class ScheduleService {
 	static async getFullWeeklySchedule(): Promise<ScheduleDayGroup[]> {
 		let animeList: Anime[] = [];
 		try {
-			const res = await AnimeService.getAiringSeasonAnime(2026, 'summer', 100);
+			const { year, season } = currentAiringSeason();
+			const res = await AnimeService.getAiringSeasonAnime(year, season, 100);
 			animeList = res.data;
 		} catch {
 			animeList = MOCK_ANIME_LIST;
 		}
 
-		const dayNames: DayOfWeek[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+		// Bucket only by genuine broadcast metadata (BUG-004). Anything without
+		// a real broadcast day goes to a visible TBA group instead of being
+		// hashed into a fabricated weekday.
+		const isOnDay = (anime: Anime, day: DayOfWeek): boolean => {
+			const bDay = (anime.broadcast?.day || '').toLowerCase();
+			const bStr = (anime.broadcast?.string || '').toLowerCase();
+			return bDay.includes(day) || bStr.includes(day);
+		};
 
-		return DAYS_OF_WEEK.map((item, dayIndex) => {
-			const dayAnime = animeList.filter((anime) => {
-				const bDay = (anime.broadcast?.day || '').toLowerCase();
-				const bStr = (anime.broadcast?.string || '').toLowerCase();
+		const scheduled = DAYS_OF_WEEK.map((item) => ({
+			day: item.day,
+			label: item.label,
+			japaneseLabel: item.japaneseLabel,
+			animeList: animeList.filter((anime) => isOnDay(anime, item.day))
+		}));
 
-				if (bDay.includes(item.day) || bStr.includes(item.day)) {
-					return true;
-				}
+		const scheduledIds = new Set(
+			scheduled.flatMap((group) => group.animeList.map((anime) => anime.mal_id))
+		);
+		const tba = animeList.filter((anime) => !scheduledIds.has(anime.mal_id));
 
-				if (anime.aired?.from) {
-					const date = new Date(anime.aired.from);
-					if (!isNaN(date.getTime()) && dayNames[date.getUTCDay()] === item.day) {
-						return true;
-					}
-				}
-
-				return (anime.mal_id % 7) === dayIndex;
-			});
-
-			return {
-				day: item.day,
-				label: item.label,
-				japaneseLabel: item.japaneseLabel,
-				animeList: dayAnime
-			};
-		});
+		const groups: ScheduleDayGroup[] = scheduled;
+		if (tba.length > 0) {
+			groups.push({ day: 'tba', label: 'TBA / Unscheduled', japaneseLabel: '未定', animeList: tba });
+		}
+		return groups;
 	}
 }

@@ -23,6 +23,8 @@
 		<img
 			src={anime.images.webp?.large_image_url || anime.images.jpg.large_image_url || anime.images.jpg.image_url}
 			alt={anime.title}
+			width="450"
+			height="600"
 			loading="lazy"
 			class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 		/>
@@ -60,13 +62,13 @@
 
 	<div class="p-4 flex flex-col justify-between flex-grow gap-3">
 		<div>
-			<a href="/anime/{anime.mal_id}" class="hover:text-pink-400 transition-colors">
+			<a href="/anime/{anime.mal_id}" class="hover:text-pink-400 transition-colors block py-1 -my-1">
 				<h3 class="font-bold text-sm text-zinc-100 line-clamp-2 leading-snug">
 					{anime.title}
 				</h3>
 			</a>
 			{#if anime.title_japanese}
-				<p class="text-[11px] text-zinc-500 line-clamp-1 font-mono mt-0.5">
+				<p class="text-[11px] text-zinc-400 line-clamp-1 font-mono mt-0.5">
 					{anime.title_japanese}
 				</p>
 			{/if}

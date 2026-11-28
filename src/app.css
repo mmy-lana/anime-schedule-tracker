@@ -28,3 +28,15 @@ html {
 ::-webkit-scrollbar-thumb:hover {
 	background: #ec4899;
 }
+/* Honors prefers-reduced-motion (A11Y-006): collapse continuous animations
+   and transitions app-wide (countdown pulses, badges, hover zooms). */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

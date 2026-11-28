@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { Clock, Radio } from 'lucide-svelte';
-	import { getTimeRemaining, type TimeRemaining } from '$lib/utils/formatters';
+	import { Radio } from 'lucide-svelte';
+	import { getTimeRemaining } from '$lib/utils/formatters';
 
 	interface Props {
+		/** ISO timestamp of the moment the next episode airs. */
 		targetIsoDate: string;
-		title?: string;
+		/** Optional context line, e.g. the episode number. Never the page title. */
+		caption?: string;
+		/** Optional broadcast slot, e.g. `Mondays · 23:30 JST`. */
+		scheduleNote?: string;
 	}
 
-	let { targetIsoDate, title }: Props = $props();
+	let { targetIsoDate, caption, scheduleNote }: Props = $props();
 
 	let tick = $state(0);
 	let timer: ReturnType<typeof setInterval>;
@@ -23,57 +27,108 @@
 		if (timer) clearInterval(timer);
 	});
 
-	let remaining = $derived.by<TimeRemaining>(() => {
+	let remaining = $derived.by(() => {
 		tick;
 		return getTimeRemaining(targetIsoDate);
 	});
+
+	/**
+	 * Per-unit cells rather than four hand-repeated blocks: one place to change
+	 * the treatment, and the digit width is pinned by `tabular-nums` so the card
+	 * never reflows as the seconds tick.
+	 */
+	let units = $derived([
+		{ key: 'days', label: 'Days', value: remaining.days, accent: false },
+		{ key: 'hours', label: 'Hours', value: remaining.hours, accent: false },
+		{ key: 'minutes', label: 'Mins', value: remaining.minutes, accent: false },
+		{ key: 'seconds', label: 'Secs', value: remaining.seconds, accent: true }
+	]);
+
+	/** Spoken summary; the grid is announced once, never on every tick. */
+	let spokenCountdown = $derived.by(() => {
+		if (remaining.isAiringNow) return 'The episode is airing now.';
+		if (remaining.hasAired) return 'The episode has aired.';
+
+		const parts: string[] = [];
+		if (remaining.days > 0) parts.push(`${remaining.days} day${remaining.days === 1 ? '' : 's'}`);
+		if (remaining.days > 0 || remaining.hours > 0)
+			parts.push(`${remaining.hours} hour${remaining.hours === 1 ? '' : 's'}`);
+		parts.push(`${remaining.minutes} minute${remaining.minutes === 1 ? '' : 's'}`);
+
+		return `Next episode airs in ${parts.join(', ')}.`;
+	});
 </script>
 
-<div class="rounded-2xl bg-gradient-to-r from-pink-950/40 via-purple-950/40 to-cyan-950/40 border border-pink-500/30 p-4 sm:p-6 backdrop-blur-md shadow-[0_0_20px_rgba(236,72,153,0.15)] flex flex-col md:flex-row items-center justify-between gap-4">
-	<div class="flex items-center gap-3">
-		<div class="p-3 rounded-xl bg-pink-500/20 border border-pink-500/40 text-pink-400">
-			<Clock class="w-6 h-6 animate-spin-slow" />
-		</div>
-		<div>
-			<div class="flex items-center gap-2">
-				<Radio class="w-4 h-4 text-rose-500 animate-pulse" />
-				<span class="text-xs font-mono font-bold text-pink-400 uppercase tracking-widest">NEXT EPISODE COUNTDOWN</span>
-			</div>
-			{#if title}
-				<h3 class="text-lg font-bold text-white mt-0.5">{title}</h3>
-			{/if}
-		</div>
+<section
+	class="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-pink-500/25 bg-zinc-900/70
+		p-4 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] sm:gap-4 sm:p-5
+		md:flex-row md:items-center md:justify-between"
+	aria-label="Next episode countdown"
+>
+	<!-- Text block shrinks, digits do not: the reverse of this is what crushed the
+	     label into a three-line sliver while the digit cluster overflowed the card. -->
+	<div class="flex min-w-0 flex-col gap-1 md:flex-1">
+		<p
+			class="flex min-w-0 items-center gap-2 font-mono text-[10px] font-bold uppercase
+				tracking-[0.16em] text-pink-300"
+		>
+			<Radio class="h-3.5 w-3.5 shrink-0 animate-pulse" aria-hidden="true" />
+			<span class="truncate">Next episode</span>
+		</p>
+
+		{#if caption}
+			<p class="min-w-0 truncate text-sm font-semibold text-zinc-200">{caption}</p>
+		{/if}
+
+		{#if scheduleNote}
+			<p class="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400">
+				{scheduleNote}
+			</p>
+		{/if}
 	</div>
 
 	{#if remaining.isAiringNow}
-		<div class="px-6 py-3 rounded-xl bg-rose-600 text-white font-black text-lg animate-pulse tracking-widest shadow-[0_0_20px_rgba(225,29,72,0.6)]">
-			AIRING NOW LIVE
-		</div>
+		<p
+			class="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2
+				text-sm font-bold uppercase tracking-[0.12em] text-rose-200"
+		>
+			<span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-400" aria-hidden="true"
+			></span>
+			Airing now
+		</p>
 	{:else if remaining.hasAired}
-		<div class="px-6 py-3 rounded-xl bg-zinc-800 text-zinc-400 font-bold text-sm tracking-wider">
-			EPISODE AIRED
-		</div>
+		<p
+			class="rounded-xl border border-zinc-700/70 bg-zinc-950/60 px-3 py-2 text-sm font-semibold
+				text-zinc-400"
+		>
+			Episode has aired
+		</p>
 	{:else}
-		<div class="flex items-center gap-2 sm:gap-3 font-mono">
-			<div class="flex flex-col items-center bg-zinc-900/90 border border-pink-500/30 rounded-xl p-2 sm:p-3 min-w-[60px]">
-				<span class="text-xl sm:text-2xl font-black text-white">{String(remaining.days).padStart(2, '0')}</span>
-				<span class="text-[10px] text-zinc-400 font-bold uppercase">Days</span>
-			</div>
-			<span class="text-pink-500 font-bold text-xl">:</span>
-			<div class="flex flex-col items-center bg-zinc-900/90 border border-pink-500/30 rounded-xl p-2 sm:p-3 min-w-[60px]">
-				<span class="text-xl sm:text-2xl font-black text-white">{String(remaining.hours).padStart(2, '0')}</span>
-				<span class="text-[10px] text-zinc-400 font-bold uppercase">Hours</span>
-			</div>
-			<span class="text-pink-500 font-bold text-xl">:</span>
-			<div class="flex flex-col items-center bg-zinc-900/90 border border-pink-500/30 rounded-xl p-2 sm:p-3 min-w-[60px]">
-				<span class="text-xl sm:text-2xl font-black text-white">{String(remaining.minutes).padStart(2, '0')}</span>
-				<span class="text-[10px] text-zinc-400 font-bold uppercase">Mins</span>
-			</div>
-			<span class="text-pink-500 font-bold text-xl">:</span>
-			<div class="flex flex-col items-center bg-zinc-900/90 border border-pink-500/30 rounded-xl p-2 sm:p-3 min-w-[60px]">
-				<span class="text-xl sm:text-2xl font-black text-pink-400">{String(remaining.seconds).padStart(2, '0')}</span>
-				<span class="text-[10px] text-pink-400 font-bold uppercase">Secs</span>
-			</div>
+		<div
+			class="grid shrink-0 grid-cols-4 gap-1.5 sm:gap-2"
+			role="group"
+			aria-label={spokenCountdown}
+			aria-live="off"
+		>
+			{#each units as unit (unit.key)}
+				<div
+					class="flex min-w-0 flex-col items-center rounded-xl border bg-zinc-950/70 px-1 py-2
+						sm:py-3 md:min-w-14 {unit.accent ? 'border-pink-400/60' : 'border-zinc-700/80'}"
+				>
+					<span
+						class="font-mono text-xl font-black leading-none tabular-nums sm:text-2xl
+							{unit.accent ? 'text-pink-300' : 'text-zinc-50'}"
+					>
+						{String(unit.value).padStart(2, '0')}
+					</span>
+					<span
+						class="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-zinc-400
+							sm:text-[10px]"
+					>
+						{unit.label}
+					</span>
+				</div>
+			{/each}
 		</div>
 	{/if}
-</div>
+</section>

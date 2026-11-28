@@ -8,6 +8,8 @@
 
 <svelte:head>
 	<title>Weekly Airing Schedule | AnimePulse</title>
+	<meta name="description" content="Track currently airing anime by season, browse the weekly broadcast calendar, and keep a personal watchlist with live episode countdowns." />
+	<link rel="canonical" href="https://anime-schedule-tracker-gold.vercel.app/schedule" />
 </svelte:head>
 
 <div class="flex flex-col gap-8">

@@ -12,6 +12,17 @@
 
 <svelte:head>
 	<title>{anime.title} | AnimePulse</title>
+	<meta name="description" content={`${anime.title} — broadcast schedule, next-episode countdown and details on AnimePulse.`} />
+	<link rel="canonical" href={`https://anime-schedule-tracker-gold.vercel.app/anime/${anime.mal_id}`} />
+	<meta property="og:type" content="video.tv_show" />
+	<meta property="og:title" content={`${anime.title} | AnimePulse`} />
+	<meta property="og:description" content={`${anime.title} — broadcast schedule, next-episode countdown and details on AnimePulse.`} />
+	<meta property="og:url" content={`https://anime-schedule-tracker-gold.vercel.app/anime/${anime.mal_id}`} />
+	{#if anime.images.jpg.large_image_url}
+		<meta property="og:image" content={anime.images.jpg.large_image_url} />
+	{/if}
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={`${anime.title} | AnimePulse`} />
 </svelte:head>
 
 <div class="flex flex-col gap-8">
@@ -29,6 +40,9 @@
 				<img
 					src={anime.images.webp?.large_image_url || anime.images.jpg.large_image_url}
 					alt={anime.title}
+					width="500"
+					height="700"
+					fetchpriority="high"
 					class="w-full h-full object-cover"
 				/>
 			</div>
@@ -88,12 +102,14 @@
 			</div>
 
 			{#if anime.airing && anime.aired?.from}
-				<AiringTimer targetIsoDate={anime.aired.from} title="Episode Broadcast" />
+				<!-- `aired.from` already carries the next broadcast slot (BUILD-003),
+				     so the card counts down to the real next episode. -->
+				<AiringTimer targetIsoDate={anime.aired.from} scheduleNote={anime.broadcast?.string ?? undefined} />
 			{/if}
 
 			{#if anime.synopsis}
 				<div class="flex flex-col gap-2">
-					<h3 class="text-sm font-mono font-bold text-zinc-300 uppercase tracking-wider">Synopsis</h3>
+					<h2 class="text-sm font-mono font-bold text-zinc-300 uppercase tracking-wider">Synopsis</h2>
 					<p class="text-zinc-300 text-sm leading-relaxed whitespace-pre-line bg-zinc-900/40 p-4 rounded-xl border border-zinc-800/60">
 						{anime.synopsis}
 					</p>
@@ -102,7 +118,7 @@
 
 			{#if anime.genres && anime.genres.length > 0}
 				<div class="flex flex-col gap-2">
-					<h3 class="text-sm font-mono font-bold text-zinc-300 uppercase tracking-wider">Genres</h3>
+					<h2 class="text-sm font-mono font-bold text-zinc-300 uppercase tracking-wider">Genres</h2>
 					<div class="flex flex-wrap gap-2">
 						{#each anime.genres as genre}
 							<Badge variant="cyan" size="md">{genre.name}</Badge>

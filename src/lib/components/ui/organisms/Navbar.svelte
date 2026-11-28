@@ -5,6 +5,17 @@
 	import { watchlistStore } from '$lib/features/watchlist/stores/watchlist.svelte';
 
 	let isMobileOpen = $state(false);
+	let menuButton = $state<HTMLButtonElement | null>(null);
+
+	// A11Y-003: Escape closes the drawer and focus returns to the toggle.
+	function closeMenu(): void {
+		isMobileOpen = false;
+		menuButton?.focus();
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent): void {
+		if (e.key === 'Escape' && isMobileOpen) closeMenu();
+	}
 
 	const navLinks = [
 		{ href: '/', label: 'Explore', icon: Sparkles },
@@ -13,6 +24,7 @@
 	];
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
 <header class="sticky top-0 z-50 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-xl">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 		<a href="/" class="flex items-center gap-2.5 group">
@@ -23,7 +35,7 @@
 				<span class="font-black tracking-wider text-base bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-400 bg-clip-text text-transparent uppercase font-mono">
 					ANIME<span class="text-pink-500">PULSE</span>
 				</span>
-				<span class="text-[9px] tracking-widest text-zinc-500 uppercase -mt-1 font-mono">SCHEDULE & AIRING</span>
+				<span class="text-[9px] tracking-widest text-zinc-400 uppercase -mt-1 font-mono">SCHEDULE & AIRING</span>
 			</div>
 		</a>
 
@@ -53,9 +65,13 @@
 
 		<button
 			type="button"
+			bind:this={menuButton}
 			onclick={() => (isMobileOpen = !isMobileOpen)}
+			onkeydown={(e) => e.key === 'Escape' && isMobileOpen && closeMenu()}
 			class="md:hidden p-2 rounded-lg bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
 			aria-label="Toggle menu"
+			aria-expanded={isMobileOpen}
+			aria-controls="mobile-drawer"
 		>
 			{#if isMobileOpen}
 				<X class="w-5 h-5" />
@@ -66,13 +82,13 @@
 	</div>
 
 	{#if isMobileOpen}
-		<div class="md:hidden border-t border-zinc-800 bg-zinc-950/95 p-4 flex flex-col gap-2">
+		<div id="mobile-drawer" class="md:hidden border-t border-zinc-800 bg-zinc-950/95 p-4 flex flex-col gap-2">
 			{#each navLinks as link}
 				{@const Icon = link.icon}
 				{@const isActive = $page.url.pathname === link.href}
 				<a
 					href={link.href}
-					onclick={() => (isMobileOpen = false)}
+					onclick={() => closeMenu()}
 					class={cn(
 						'flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors',
 						isActive
