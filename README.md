@@ -1,23 +1,23 @@
-# 📺 AnimePulse — Anime Schedule & Airing Tracker
+# AnimePulse — Anime Schedule & Airing Tracker
 
 > A high-performance, vibrant J-Pop styled web application for tracking ongoing seasonal anime broadcasts and live episode countdowns.
 
-🌐 **Live Demo:** [https://anime-schedule-tracker-gold.vercel.app](https://anime-schedule-tracker-gold.vercel.app)
+**Live Demo:** [https://anime-schedule-tracker-gold.vercel.app](https://anime-schedule-tracker-gold.vercel.app)
 
 ---
 
-## ❓ What is this Project?
+## What is this Project?
 
 **AnimePulse** is a specialized anime schedule and airing tracker built with **SvelteKit**, **Svelte 5 Runes**, and **Tailwind CSS v4**. It focuses exclusively on active, currently airing seasonal series, displaying real-time countdown timers for upcoming episode releases, a weekly broadcast calendar (JST), and a personal watchlist manager.
 
-## 🎯 Why Was This Created?
+## Why Was This Created?
 
 Most anime listing platforms focus on static databases or historical archives rather than real-time broadcast tracking. AnimePulse was created to provide:
 1. **Accurate Broadcast Countdowns**: Dynamic JST-to-UTC episode release timers calculated from broadcast day and time parameters rather than static dates.
 2. **Dedicated Airing Focus**: Automatically hides finished or non-airing shows to keep the dashboard focused strictly on active seasonal broadcasts.
 3. **Contained, Responsive UI**: Card lists use `content-visibility: auto` for layout containment, Tailwind v4 utilities, and a dark J-Pop neon visual design.
 
-## 🔌 Dual API Strategy: MyAnimeList v2 + Jikan v4
+## Dual API Strategy: MyAnimeList v2 + Jikan v4
 
 To ensure maximum availability, reliability, and speed, AnimePulse uses a hybrid dual-API architecture:
 
@@ -30,17 +30,17 @@ This hybrid design keeps the application functional through single-point-of-fail
 
 ---
 
-## ✨ Features
+## Features
 
-- ⏱️ **Dynamic Episode Countdowns**: Live per-second timers calculated from Japanese Standard Time (JST) broadcast slots.
-- 📅 **Weekly Airing Calendar**: Seasonal releases categorized across Monday–Sunday buckets.
-- 🔍 **Real-Time Seasonal Search**: Search ongoing titles instantly by Romaji or English names.
-- 💖 **Client Watchlist**: LocalStorage-persisted bookmarks powered by Svelte 5 state runes.
-- ⚡ **Snappy UI**: Tailwind v4 styling with `content-visibility: auto` list containment on long catalog grids.
+- **Dynamic Episode Countdowns**: Live per-second timers calculated from Japanese Standard Time (JST) broadcast slots.
+- **Weekly Airing Calendar**: Seasonal releases categorized across Monday–Sunday buckets.
+- **Real-Time Seasonal Search**: Search ongoing titles instantly by Romaji or English names.
+- **Client Watchlist**: LocalStorage-persisted bookmarks powered by Svelte 5 state runes.
+- **Snappy UI**: Tailwind v4 styling with `content-visibility: auto` list containment on long catalog grids.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Framework**: [SvelteKit](https://kit.svelte.dev/) (Svelte 5 Runes syntax)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
@@ -50,7 +50,7 @@ This hybrid design keeps the application functional through single-point-of-fail
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone & Install
 ```bash
@@ -78,7 +78,7 @@ npm run preview
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
 # unit tests (formatters, season math, calendar bucketing, service fallbacks)
@@ -91,7 +91,7 @@ npm run test:smoke
 
 ---
 
-## 📜 Scripts
+## Scripts
 
 | Script | Purpose |
 | :--- | :--- |
@@ -104,13 +104,13 @@ npm run test:smoke
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 Any SvelteKit adapter target works; the demo deploys to Vercel (`@sveltejs/adapter-auto`). `vercel.json` ships conservative security headers (CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`).
 
 ---
 
-## 🛟 Troubleshooting
+## Troubleshooting
 
 - **Empty or demo-only catalog**: `MAL_CLIENT_ID` is missing or invalid — copy `.env.example` to `.env` and set it, then restart the dev server. Without it the app falls back to Jikan and then the bundled demo titles (shown with a "degraded data" notice).
 - **`/anime/<id>` shows 404**: correct behavior for unknown/unfetchable IDs.
@@ -118,6 +118,6 @@ Any SvelteKit adapter target works; the demo deploys to Vercel (`@sveltejs/adapt
 
 ---
 
-## 📄 License
+## License
 
 MIT — see [LICENSE](LICENSE).
